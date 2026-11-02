@@ -12,7 +12,9 @@ import { VMS_RESULT } from '../lib/statusConfig'
 import { logExport } from '../lib/auditLog'
 
 // The export contract: the same five columns as the source sheet, in the same
-// order, and nothing else. The Fail / Block Reason column is opt-in only.
+// order, plus the Comment / Reason column that carries why a test case failed
+// or was blocked. A report is read by people who were not in the room, so the
+// reason ships with it unless it is explicitly turned off.
 const COLUMNS = [
   { key: 'topic', label: 'Topic', width: 25 },
   { key: 'scenario', label: 'Scenario', width: 40 },
@@ -28,12 +30,14 @@ export default function ExportTestPlanModal({ open, onClose, planId, planName, p
   const [filename, setFilename] = useState('')
   const [format, setFormat] = useState('xlsx')
   const [scope, setScope] = useState('current')
-  const [includeFailureComments, setIncludeFailureComments] = useState(false)
+  const [includeFailureComments, setIncludeFailureComments] = useState(true)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
+    if (!open) return
     // Seeded from the plan name, never from a version — the user owns this field.
-    if (open) setFilename(`${(planName || 'VMS').replace(/[^\w]+/g, '_')}_Test_Plan`)
+    setFilename(`${(planName || 'VMS').replace(/[^\w]+/g, '_')}_Test_Plan`)
+    setIncludeFailureComments(true)
   }, [open, planName])
 
   const targetPlanId = scope === 'current' ? planId : scope
@@ -140,9 +144,10 @@ export default function ExportTestPlanModal({ open, onClose, planId, planName, p
             className="mt-0.5 accent-blue-500"
           />
           <span>
-            <span className="block text-[12px] text-gray-300 font-medium">Include Fail / Block Reasons</span>
+            <span className="block text-[12px] text-gray-300 font-medium">Include Comment / Reason</span>
             <span className="block text-[11px] text-gray-500">
-              Adds a sixth column with the reason for each failed or blocked row. Off by default, so the standard export keeps its five columns.
+              A sixth column with the reason each test case failed or was blocked, and any comment left on the others.
+              Untick it for the plain five-column sheet.
             </span>
           </span>
         </label>
