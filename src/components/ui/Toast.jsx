@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { CheckCircle2, XCircle, Info, X } from 'lucide-react'
 import { slideInFromTopRight, TRANSITION } from '../../lib/motion'
+import { isNetworkError, networkErrorMessage } from '../../lib/connection'
 
 const ToastContext = createContext(null)
 
@@ -23,7 +24,9 @@ export function ToastProvider({ children }) {
 
   const push = useCallback((variant, message, duration = DEFAULT_DURATION) => {
     const id = ++nextId.current
-    setToasts((prev) => [...prev, { id, variant, message }])
+    // "Failed to fetch" tells the reader nothing; say the server is unreachable.
+    const text = variant === 'error' && isNetworkError(message) ? networkErrorMessage() : message
+    setToasts((prev) => [...prev, { id, variant, message: text }])
     if (duration > 0) {
       setTimeout(() => dismiss(id), duration)
     }

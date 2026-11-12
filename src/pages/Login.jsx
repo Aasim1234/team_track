@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Mail, Lock, User, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
+import { isNetworkError, networkErrorMessage } from '../lib/connection'
 
 function friendlyError(message) {
+  // Nothing reached the server, so none of the messages below apply.
+  if (isNetworkError(message)) return networkErrorMessage()
   if (!message) return ''
   const lower = message.toLowerCase()
   if (lower.includes('already registered') || lower.includes('already exists')) {
