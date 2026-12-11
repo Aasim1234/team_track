@@ -4,9 +4,10 @@ import { ListChecks, FolderTree, Users } from 'lucide-react'
 import { supabase } from '../lib/supabaseClient'
 import ProjectSidebar from '../components/ProjectSidebar'
 import AppHeader from '../components/AppHeader'
-import EnterpriseTable from '../components/ui/EnterpriseTable'
-import EmptyState from '../components/ui/EmptyState'
 import StatCard from '../components/ui/StatCard'
+import ProjectMembersCard from '../components/ProjectMembersCard'
+import { useAuth } from '../hooks/useAuth'
+import { usePermissions } from '../hooks/usePermissions'
 
 export default function ProjectOverviewPage() {
   const { id } = useParams()
@@ -16,10 +17,15 @@ export default function ProjectOverviewPage() {
   const [caseCount, setCaseCount] = useState(0)
   const [members, setMembers] = useState([])
   const [roleNames, setRoleNames] = useState({})
+  const [myProjectRole, setMyProjectRole] = useState(null)
   const [loading, setLoading] = useState(true)
+  const { user } = useAuth()
+  const { can } = usePermissions()
+  // Whoever runs this project may change who is on it; so may an app Admin.
+  // The database enforces exactly the same rule.
+  const canManageMembers = myProjectRole === 'admin' || can('users.add')
 
-  useEffect(() => {
-    const fetchData = async () => {
+  const fetchData = async () => {
       setLoading(true)
       const [{ data: proj }, { count: suites }, { count: sections }, { count: cases }, { data: memberRows }, { data: roleRows }] =
         await Promise.all([
@@ -27,7 +33,7 @@ export default function ProjectOverviewPage() {
           supabase.from('test_suites').select('id', { count: 'exact', head: true }).eq('project_id', id),
           supabase.from('sections').select('id', { count: 'exact', head: true }).eq('project_id', id),
           supabase.from('test_cases').select('id', { count: 'exact', head: true }).eq('project_id', id),
-          supabase.from('project_members').select('user_id, profiles(name, email, role_id)').eq('project_id', id),
+          supabase.from('project_members').select('user_id, role, profiles(name, email, role_id)').eq('project_id', id),
           supabase.from('roles').select('id, name'),
         ])
       setProject(proj)
@@ -36,10 +42,11 @@ export default function ProjectOverviewPage() {
       setCaseCount(cases || 0)
       setMembers(memberRows || [])
       setRoleNames(Object.fromEntries((roleRows || []).map((r) => [r.id, r.name])))
+      setMyProjectRole((memberRows || []).find((m) => m.user_id === user?.id)?.role ?? null)
       setLoading(false)
-    }
-    fetchData()
-  }, [id])
+  }
+
+  useEffect(() => { fetchData() }, [id, user?.id])
 
   if (loading || !project) {
     return (
@@ -90,30 +97,14 @@ export default function ProjectOverviewPage() {
             <p className="px-2.5 py-2 text-[13px] text-gray-500">No recently added test cases in test plan.</p>
           </div>
 
-          <div>
-            <p className="text-[13px] font-semibold text-white mb-3">Project members</p>
-            <EnterpriseTable
-              rows={members}
-              rowKey={(m) => m.user_id}
-              emptyState={<EmptyState icon={Users} title="No members yet" description="Add teammates to this project from Users & Roles." />}
-              columns={[
-                {
-                  key: 'name',
-                  label: 'Name',
-                  render: (m) => (
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-[10px] font-bold flex-shrink-0">
-                        {m.profiles?.name?.slice(0, 2).toUpperCase() || '?'}
-                      </span>
-                      <span className="text-white">{m.profiles?.name}</span>
-                    </div>
-                  ),
-                },
-                { key: 'email', label: 'Email', render: (m) => m.profiles?.email || '—' },
-                { key: 'role', label: 'Role', render: (m) => <span className="text-[12px] font-medium text-gray-300">{roleNames[m.profiles?.role_id] || '—'}</span> },
-              ]}
-            />
-          </div>
+          <ProjectMembersCard
+            projectId={id}
+            members={members}
+            roleNames={roleNames}
+            canManage={canManageMembers}
+            currentUserId={user?.id}
+            onChanged={fetchData}
+          />
         </div>
       </div>
     </div>

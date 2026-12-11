@@ -7,10 +7,11 @@ import { useAuth } from './useAuth'
 // hide or disable actions the database would refuse anyway.
 const PermissionsContext = createContext(null)
 
-// Having any of these opens the Administration area.
+// Having any of these opens the Administration area. Running projects is not
+// on the list: an External Tester creates and manages their own from the
+// Dashboard, and has no business in here.
 export const ADMIN_AREA_PERMISSIONS = [
   'users.view', 'users.add', 'users.edit', 'users.assign_roles', 'roles.manage',
-  'projects.create', 'projects.edit', 'projects.delete',
   'admin.settings', 'admin.data',
 ]
 

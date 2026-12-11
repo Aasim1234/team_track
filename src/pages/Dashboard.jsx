@@ -449,10 +449,14 @@ export default function Dashboard() {
           {/* Project grid */}
           <p className="text-[13px] font-semibold text-white mb-3">Projects</p>
           {projects.length === 0 ? (
+            /* Someone who may not create one is waiting to be let in, not
+               looking at an empty workspace of their own. */
             <EmptyState
               icon={FolderKanban}
               title="No projects yet"
-              description="Create your first project to start tracking work."
+              description={canCreateProject
+                ? 'Create your first project to start tracking work.'
+                : 'You have not been added to a project yet. An Admin decides who works on which project — ask them to add you.'}
               action={canCreateProject && (
                 <button
                   onClick={() => setShowForm(true)}
