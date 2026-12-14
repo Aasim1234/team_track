@@ -4,14 +4,39 @@
     {
       "name": "team-tracker-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 5173
     },
     {
       "name": "team-tracker-preview",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["--prefix", "C:\\Users\\aasim\\team-tracker", "run", "preview"],
+      "runtimeArgs": [
+        "--prefix",
+        "C:\\Users\\aasim\\team-tracker",
+        "run",
+        "preview"
+      ],
       "port": 4173
+    },
+    {
+      "name": "vms-log-analyzer",
+      "runtimeExecutable": "C:\\Users\\aasim\\Downloads\\I2V-Log-Analyzer\\.venv\\Scripts\\python.exe",
+      "runtimeArgs": [
+        "-m",
+        "streamlit",
+        "run",
+        "C:\\Users\\aasim\\Downloads\\I2V-Log-Analyzer\\dashboard.py",
+        "--server.port",
+        "8510",
+        "--server.headless",
+        "true",
+        "--browser.gatherUsageStats",
+        "false"
+      ],
+      "port": 8510
     }
   ]
 }

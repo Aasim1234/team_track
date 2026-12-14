@@ -309,7 +309,7 @@ export default function TodoPage() {
                 icon={CheckSquare}
                 title={q ? 'No tasks match your search' : tab === 'open' ? 'No open tasks' : 'No completed or closed tasks yet'}
                 description={q ? 'Try a different test case or plan name.' : tab === 'open'
-                  ? 'Use “Assign to me” on a test case in VMS Test Plans and it will appear here as a task.'
+                  ? 'Use “Assign to me” on a test case in Test Plans and it will appear here as a task.'
                   : 'Tasks you complete or close will be listed here.'}
               />
             </div>

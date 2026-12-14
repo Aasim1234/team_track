@@ -172,7 +172,7 @@ function AnimatedRoutes() {
         <Route
           path="/project/:id/plans"
           element={
-            <ProtectedRoute need={['test_plans.view']} title="VMS Test Plans">
+            <ProtectedRoute need={['test_plans.view']} title="Test Plans">
               <VmsTestPlansPage />
             </ProtectedRoute>
           }
@@ -180,7 +180,7 @@ function AnimatedRoutes() {
         <Route
           path="/project/:id/plans/:planId"
           element={
-            <ProtectedRoute need={['test_plans.view']} title="VMS Test Plans">
+            <ProtectedRoute need={['test_plans.view']} title="Test Plans">
               <VmsTestPlansPage />
             </ProtectedRoute>
           }

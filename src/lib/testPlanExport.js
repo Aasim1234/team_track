@@ -1,7 +1,8 @@
 // Builds the VMS Test Plan workbook.
 //
 // Presentation only — Topic, Scenario, Test Steps, Expected Result, RESULT and
-// Failure Comment are written exactly as stored.
+// Failure Comment are written exactly as stored; the banner takes the project's
+// own name.
 //
 // Two things matter for Excel to accept this file, and getting either wrong
 // makes Excel "repair" the workbook and silently throw away every bit of
@@ -153,6 +154,13 @@ const band = (rowNumber, width, label, style) =>
 
 const HEADER_ROW = 15
 
+// "VMS TEST PLAN" for the VMS project, "ANALYTICS MANAGER TEST PLAN" for the
+// next one. Without a project name it is simply a test plan.
+const bannerTitle = (meta) => {
+  const name = (meta.projectName || '').trim()
+  return name ? `${name.toUpperCase()} TEST PLAN` : 'TEST PLAN'
+}
+
 function planSheet(columns, rows, meta, counts) {
   const width = Math.max(columns.length, 6)
   const lastCol = columnName(columns.length - 1)
@@ -162,7 +170,7 @@ function planSheet(columns, rows, meta, counts) {
   const resultRange = `$E$${firstData}:$E$${lastData}`
 
   const body = []
-  body.push(`<row r="1" ht="30" customHeight="1">${band(1, width, 'VMS TEST PLAN', S.TITLE)}</row>`)
+  body.push(`<row r="1" ht="30" customHeight="1">${band(1, width, bannerTitle(meta), S.TITLE)}</row>`)
   body.push(`<row r="2" ht="20" customHeight="1">${band(2, width, 'TEST EXECUTION REPORT', S.SUBTITLE)}</row>`)
   body.push(`<row r="3" ht="7" customHeight="1"/>`)
 
@@ -239,7 +247,7 @@ function summarySheet(rows, meta, counts) {
   const range = `'${PLAN_SHEET}'!$E$${HEADER_ROW + 1}:$E$${lastData}`
   const body = []
 
-  body.push(`<row r="1" ht="30" customHeight="1">${band(1, 6, 'VMS TEST PLAN', S.TITLE)}</row>`)
+  body.push(`<row r="1" ht="30" customHeight="1">${band(1, 6, bannerTitle(meta), S.TITLE)}</row>`)
   body.push(`<row r="2" ht="20" customHeight="1">${band(2, 6, 'TEST EXECUTION SUMMARY', S.SUBTITLE)}</row>`)
   body.push(`<row r="3" ht="7" customHeight="1"/>`)
 

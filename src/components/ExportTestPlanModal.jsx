@@ -25,7 +25,7 @@ const COLUMNS = [
 
 const FAILURE_COLUMN = { key: 'failure_comment', label: 'Comment / Reason', width: 45 }
 
-export default function ExportTestPlanModal({ open, onClose, planId, planName, plans, generatedBy, releaseVersion }) {
+export default function ExportTestPlanModal({ open, onClose, planId, planName, plans, generatedBy, releaseVersion, projectName }) {
   const toast = useToast()
   const [filename, setFilename] = useState('')
   const [format, setFormat] = useState('xlsx')
@@ -36,7 +36,7 @@ export default function ExportTestPlanModal({ open, onClose, planId, planName, p
   useEffect(() => {
     if (!open) return
     // Seeded from the plan name, never from a version — the user owns this field.
-    setFilename(`${(planName || 'VMS').replace(/[^\w]+/g, '_')}_Test_Plan`)
+    setFilename(`${(planName || 'Test').replace(/[^\w]+/g, '_')}_Test_Plan`)
     setIncludeFailureComments(true)
   }, [open, planName])
 
@@ -79,6 +79,7 @@ export default function ExportTestPlanModal({ open, onClose, planId, planName, p
       const columns = includeFailureComments ? [...COLUMNS, FAILURE_COLUMN] : COLUMNS
       if (format === 'csv') downloadCsv(name, columns, rows)
       else downloadTestPlanXlsx(name, columns, rows, {
+        projectName,
         planName: planLabel(),
         generatedOn: new Date().toLocaleString(),
         generatedBy: generatedBy || '',
@@ -158,7 +159,7 @@ export default function ExportTestPlanModal({ open, onClose, planId, planName, p
             onChange={(e) => setFilename(e.target.value)}
             required
             autoFocus
-            placeholder="VMS_Test_Plan_Final"
+            placeholder="Test_Plan_Final"
             className={inputClass}
           />
         </FormField>

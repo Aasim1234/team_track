@@ -168,10 +168,10 @@ export default function VmsTestPlansPage() {
     <div className="min-h-screen bg-gray-900 text-white flex">
       <ProjectSidebar />
       <div className="flex-1 min-w-0">
-        <AppHeader breadcrumb={[{ label: 'Projects', to: '/dashboard' }, { label: project?.name, to: `/project/${projectId}/overview` }, { label: 'VMS Test Plans' }]} />
+        <AppHeader breadcrumb={[{ label: 'Projects', to: '/dashboard' }, { label: project?.name, to: `/project/${projectId}/overview` }, { label: 'Test Plans' }]} />
         <PageHeader
-          title="VMS Test Plans"
-          subtitle="Review, maintain and export your VMS test plan"
+          title="Test Plans"
+          subtitle="Review, maintain and export this project’s test plans"
           actions={
             <div className="flex items-center gap-2">
               {can('reports.export') && (
@@ -350,6 +350,7 @@ export default function VmsTestPlansPage() {
         planId={plans[0]?.id}
         planName={plans[0]?.name}
         plans={plans}
+        projectName={project?.name}
         generatedBy={members.find((m) => m.id === user?.id)?.name || user?.email || ''}
       />
     </div>
@@ -454,7 +455,7 @@ function TestPlanDetail({ projectId, planId, project, runs, statusRows, members,
           breadcrumb={[
             { label: 'Projects', to: '/dashboard' },
             { label: project?.name, to: `/project/${projectId}/overview` },
-            { label: 'VMS Test Plans', to: `/project/${projectId}/plans` },
+            { label: 'Test Plans', to: `/project/${projectId}/plans` },
             { label: plan.name },
           ]}
         />
@@ -640,6 +641,7 @@ function TestPlanDetail({ projectId, planId, project, runs, statusRows, members,
         planId={planId}
         planName={plan.name}
         releaseVersion={plan.release?.name}
+        projectName={project?.name}
         generatedBy={members.find((m) => m.id === userId)?.name || ''}
       />
 

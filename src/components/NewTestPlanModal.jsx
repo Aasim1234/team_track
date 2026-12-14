@@ -66,7 +66,7 @@ export default function NewTestPlanModal({ open, onClose, projectId, members, us
     <Modal open={open} onClose={onClose} title={isEdit ? 'Edit Test Plan' : 'New Test Plan'} size="lg">
       <form onSubmit={handleSubmit} className="space-y-3.5">
         <FormField label="Plan name" required>
-          <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus placeholder="e.g. VMS Regression Test Plan" className={inputClass} />
+          <input value={name} onChange={(e) => setName(e.target.value)} required autoFocus placeholder="e.g. Regression Test Plan" className={inputClass} />
         </FormField>
         {!isEdit && (
           <ReleaseVersionField
